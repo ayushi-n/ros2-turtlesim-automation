@@ -11,7 +11,7 @@
   <depend>geometry_msgs</depend>
   <depend>turtlesim</depend>
   <exec_depend>python3-tk</exec_depend>
-  <exec_depend>x11-utils</exec_depend>
+  <!-- xwininfo (Ubuntu package x11-utils) has no rosdep key; install it with apt, see README. -->
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
