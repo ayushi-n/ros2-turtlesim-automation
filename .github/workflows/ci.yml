@@ -21,6 +21,7 @@ jobs:
           apt-get update
           rosdep update --rosdistro jazzy
           rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+          apt-get install -y x11-utils
       - name: Build
         run: |
           source /opt/ros/jazzy/setup.bash
