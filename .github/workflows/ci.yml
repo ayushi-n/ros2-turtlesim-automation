@@ -8,11 +8,34 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: ros-tooling/setup-ros@v0.7
+      - uses: actions/checkout@v4
         with:
-          required-ros-distributions: jazzy
-      - uses: ros-tooling/action-ros-ci@v0.4
-        with:
-          target-ros2-distro: jazzy
-          package-name: milestone1_shape_drawer milestone2_turtle_pad
+          path: src/ros2-turtlesim-automation
+      - name: Install dependencies
+        run: |
+          apt-get update
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+      - name: Build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_direct+ 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
+      - name: Test
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --event-handlers console_direct+
+          colcon test-result --verbose 2>&1 | tee test.log
+          exit ${PIPESTATUS[0]}
+      - name: Show errors
+        if: failure()
+        run: |
+          for f in build.log test.log; do
+            [ -f "$f" ] && grep -iE "error|fail" "$f" | tail -20 | while read -r line; do echo "::error::$line"; done
+          done
+          true
